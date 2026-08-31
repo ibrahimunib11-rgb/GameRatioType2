@@ -1,0 +1,1 @@
+# GameRatioType2
