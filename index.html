@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Froggy Ratio Jump</title>
+    <style>
+        /* === VARIABEL & RESET === */
+        :root {
+            --water-dark: #0f5e9c;
+            --water-light: #2389da;
+            --pad-green: #2d936c;
+            --pad-hover: #3eb587;
+            --frog-green: #73d055;
+            --text-light: #ffffff;
+            --text-dark: #1a1a1a;
+            --danger: #e74c3c;
+            --warning: #f1c40f;
+            --success: #2ecc71;
+            --panel-bg: rgba(255, 255, 255, 0.9);
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: radial-gradient(circle at center, var(--water-light) 0%, var(--water-dark) 100%);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* === GLOBAL UI === */
+        .top-controls {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.85);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 15px;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.1);
+        }
+
+        /* === SCREENS === */
+        .screen {
+            position: absolute;
+            top: 50px;
+            left: 0;
+            right: 0;
+            width: 100vw;
+            height: calc(100vh - 50px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s, transform 0.5s;
+            z-index: 10;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+            z-index: -1;
+        }
+
+        /* === START SCREEN === */
+        #start-screen {
+            background: rgba(15, 94, 156, 0.85);
+            backdrop-filter: blur(5px);
+            color: white;
+            text-align: center;
+        }
+        
+        .title-container h1 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            margin-bottom: 10px;
+            text-shadow: 2px 4px 0px rgba(0,0,0,0.3);
+        }
+
+        .title-container h2 {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            font-weight: 400;
+            margin-bottom: 5px;
+        }
+
+        .title-container p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 40px;
+        }
+
+        .btn-primary {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #27ae60, 0 10px 10px rgba(0,0,0,0.2);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #27ae60, 0 4px 5px rgba(0,0,0,0.2);
+        }
+
+        /* === MODE SCREEN === */
+        #mode-screen {
+            background: rgba(15, 94, 156, 0.9);
+        }
+        
+        #mode-screen h2 {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .mode-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 250px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: 0.3s;
+            border: 4px solid transparent;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: var(--success);
+            box-shadow: 0 15px 30px rgba(46, 204, 113, 0.4);
+        }
+
+        .mode-icon { font-size: 4rem; margin-bottom: 10px; }
+        .mode-title { font-size: 1.5rem; font-weight: bold; margin-bottom: 10px; }
+        .mode-desc { color: #666; font-size: 0.9rem; }
+
+        /* === GAME CONTAINER === */
+        #game-container {
+            width: 100vw;
+            height: calc(100vh - 50px);
+            display: grid;
+            gap: 0;
+            padding: 0;
+            margin: 0;
+            background: transparent;
+        }
+
+        /* Setiap mode kini dibagi ke dalam kolom vertikal sejajar penuh dari atas ke bawah */
+        .mode-solo { 
+            grid-template-columns: 1fr; 
+        }
+        .mode-duel { 
+            grid-template-columns: 1fr 1fr; 
+        }
+        .mode-squad { 
+            grid-template-columns: repeat(4, 1fr); 
+        }
+
+        /* === PLAYER BOARD === */
+        .player-board {
+            background: rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 50px);
+            min-height: calc(100vh - 50px);
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+            /* Garis Pembatas Vertikal Utama Berukuran Sama Besar */
+            border-left: 3px solid rgba(255, 255, 255, 0.85);
+            border-right: 3px solid rgba(255, 255, 255, 0.85);
+            box-sizing: border-box;
+        }
+
+        /* Menghindari penumpukan garis antar kolom bertetangga */
+        .player-board + .player-board {
+            border-left: none;
+        }
+
+        .water-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(35,137,218,0) 0%, rgba(15,94,156,0.5) 100%);
+            z-index: -1;
+        }
+
+        /* Header Info */
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            background: rgba(0,0,0,0.45);
+            color: white;
+            font-size: clamp(0.6rem, 1.4vh, 0.85rem);
+            font-weight: bold;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .lives { color: var(--danger); font-size: 0.85rem; letter-spacing: 1px;}
+        .combo { color: var(--warning); }
+        
+        /* Question Area */
+        .question-container {
+            background: var(--panel-bg);
+            margin: 4px 6px;
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            min-height: 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .question-text { font-size: clamp(0.85rem, 2.2vh, 1.3rem); font-weight: 700; line-height: 1.25; }
+        
+        .timer-bar-bg {
+            width: 100%; height: 4px; background: #ddd; border-radius: 2px; margin-top: 4px; overflow: hidden;
+        }
+        .timer-bar-fill {
+            height: 100%; background: var(--success); width: 100%; transition: width 1s linear, background-color 0.3s;
+        }
+
+        /* Game Area (Pads & Frog) */
+        .game-area {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            align-items: center;
+            padding: 10px 12px;
+            min-height: 0;
+        }
+
+        .pads-wrapper {
+            width: 100%;
+            max-width: 480px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            row-gap: clamp(28px, 5vh, 52px);
+            column-gap: clamp(14px, 2.5vh, 26px);
+            z-index: 2;
+            transition: transform 0.5s ease-in-out, opacity 0.5s;
+            padding: 10px;
+            margin: 0 auto;
+        }
+
+        /* Penyesuaian jarak antar pilihan jawaban per mode agar tidak berdekatan & mencegah salah klik */
+        .mode-solo .pads-wrapper {
+            row-gap: clamp(120px, 18vh, 220px);
+            column-gap: clamp(20px, 3.8vh, 36px);
+            padding: 16px;
+        }
+
+        .mode-duel .pads-wrapper {
+            row-gap: clamp(80px, 12vh, 140px);
+            column-gap: clamp(12px, 2.2vh, 22px);
+            padding: 10px;
+        }
+
+        .mode-squad .pads-wrapper {
+            row-gap: clamp(55px, 8vh, 95px);
+            column-gap: clamp(8px, 1.5vh, 14px);
+            padding: 4px;
+        }
+
+        /* === EFEK DAUN PADI BERGOYANG === */
+        .paddy-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: clamp(50px, 9vh, 85px);
+            pointer-events: none;
+            z-index: 1;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            overflow: hidden;
+            padding: 0 4px;
+        }
+
+        .paddy-stalk, .water-leaf {
+            transform-origin: bottom center;
+            animation: swayPaddy 3s ease-in-out infinite alternate;
+            flex-shrink: 0;
+        }
+
+        .water-leaf {
+            animation-name: swayLeaf;
+        }
+
+        .paddy-stalk:nth-child(even), .water-leaf:nth-child(even) {
+            animation-duration: 2.2s;
+            animation-delay: -0.6s;
+        }
+
+        .paddy-stalk:nth-child(3n), .water-leaf:nth-child(3n) {
+            animation-duration: 3.6s;
+            animation-delay: -1.3s;
+        }
+
+        .paddy-stalk:nth-child(5n), .water-leaf:nth-child(5n) {
+            animation-duration: 2.8s;
+            animation-delay: -1.8s;
+        }
+
+        @keyframes swayPaddy {
+            0% { transform: rotate(-8deg) skewX(-4deg); }
+            50% { transform: rotate(1deg) skewX(1deg); }
+            100% { transform: rotate(9deg) skewX(4deg); }
+        }
+
+        @keyframes swayLeaf {
+            0% { transform: rotate(-12deg) translateY(2px); }
+            50% { transform: rotate(4deg) translateY(-3px); }
+            100% { transform: rotate(10deg) translateY(1px); }
+        }
+
+        .lily-pad {
+            background: var(--pad-green);
+            border-radius: 50% 50% 50% 10%;
+            transform: rotate(-45deg);
+            aspect-ratio: 1.2 / 1;
+            max-height: 14vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: inset -2px -2px 5px rgba(0,0,0,0.2), 0 3px 5px rgba(0,0,0,0.3);
+            transition: 0.2s;
+            position: relative;
+            margin: 4px;
+        }
+
+        .lily-pad:hover { background: var(--pad-hover); transform: rotate(-45deg) scale(1.05); }
+        .lily-pad:active { transform: rotate(-45deg) scale(0.95); }
+
+        .pad-content {
+            transform: rotate(45deg);
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            font-size: clamp(11px, 2vh, 16px);
+            line-height: 1.2;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 2px;
+        }
+        .pad-label { font-size: 0.8em; opacity: 0.9; margin-bottom: 2px;}
+
+        .frog {
+            width: clamp(45px, 9vh, 85px);
+            height: clamp(45px, 9vh, 85px);
+            z-index: 3;
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Animations */
+        @keyframes idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .anim-idle { animation: idle 2s infinite ease-in-out; }
+        
+        .anim-correct { animation: bounce 0.5s; }
+        @keyframes bounce { 0%, 100% { transform: rotate(-45deg) scale(1); } 50% { transform: rotate(-45deg) scale(1.2); filter: brightness(1.2); } }
+
+        .anim-wrong { opacity: 0 !important; transform: translateY(30px) scale(0.5) !important; }
+
+        .splash {
+            position: absolute;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 4;
+        }
+        .anim-splash { animation: splashAnim 1s forwards; }
+        @keyframes splashAnim { 0% { opacity: 1; transform: scale(0.5) translateY(20px); } 50% { opacity: 1; transform: scale(1.2) translateY(0); } 100% { opacity: 0; transform: scale(1.5) translateY(-20px); } }
+
+        .confetti {
+            position: absolute;
+            width: 10px; height: 10px;
+            background: gold;
+            z-index: 5;
+            pointer-events: none;
+            animation: fall 1s linear forwards;
+        }
+        @keyframes fall { to { transform: translateY(100px) rotate(360deg); opacity: 0; } }
+
+        /* Overlays (Explanation & Game Over) */
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .overlay.active { opacity: 1; pointer-events: all; }
+
+        .overlay-box {
+            background: white;
+            color: var(--text-dark);
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 300px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .overlay-box h3 { margin-bottom: 10px; font-size: 1.2rem; }
+        .overlay-box p { font-size: 0.9rem; line-height: 1.4; margin-bottom: 15px; }
+        
+        .btn-small {
+            background: var(--water-light); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-weight: bold; cursor: pointer;
+        }
+
+        /* === RESULTS SCREEN === */
+        #results-screen { background: rgba(15, 94, 156, 0.95); color: white; text-align: center; padding: 20px;}
+        .leaderboard {
+            background: white; color: var(--text-dark); padding: 20px; border-radius: 15px; margin: 20px auto; max-width: 500px; width: 100%; text-align: left;
+        }
+        .rank-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; font-size: 1.1rem;}
+        .rank-item:nth-child(1) { font-weight: bold; color: #d35400; font-size: 1.3rem; background: #fff3e0; border-radius: 10px;}
+        .results-btns { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;}
+
+    </style>
+</head>
+<body>
+
+    <!-- Global Controls -->
+    <div class="top-controls">
+        <button id="btn-home" class="btn-icon" title="Menu Utama">🏠</button>
+        <button id="btn-audio" class="btn-icon">🔊</button>
+        <button id="btn-fullscreen" class="btn-icon">⛶</button>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen">
+        <div class="title-container">
+            <div style="width: 130px; height: 130px; margin: 0 auto 10px; animation: idle 2s infinite ease-in-out;">
+                <svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow: visible;">
+                    <ellipse cx="50" cy="88" rx="32" ry="7" fill="rgba(0,0,0,0.2)"/>
+                    <ellipse cx="25" cy="72" rx="16" ry="12" fill="#5cb836" transform="rotate(-15 25 72)"/>
+                    <ellipse cx="75" cy="72" rx="16" ry="12" fill="#5cb836" transform="rotate(15 75 72)"/>
+                    <path d="M 10 82 Q 15 78 22 84 Q 26 80 32 85 Q 20 88 10 82 Z" fill="#4a9c29"/>
+                    <path d="M 90 82 Q 85 78 78 84 Q 74 80 68 85 Q 80 88 90 82 Z" fill="#4a9c29"/>
+                    <ellipse cx="50" cy="65" rx="30" ry="24" fill="#6bd841"/>
+                    <ellipse cx="50" cy="68" rx="20" ry="16" fill="#e2f788"/>
+                    <ellipse cx="36" cy="72" rx="5" ry="12" fill="#5cb836" transform="rotate(10 36 72)"/>
+                    <ellipse cx="64" cy="72" rx="5" ry="12" fill="#5cb836" transform="rotate(-10 64 72)"/>
+                    <circle cx="33" cy="36" r="16" fill="#6bd841"/>
+                    <circle cx="67" cy="36" r="16" fill="#6bd841"/>
+                    <ellipse cx="50" cy="45" rx="32" ry="22" fill="#6bd841"/>
+                    <circle cx="33" cy="34" r="12" fill="#ffffff"/>
+                    <circle cx="67" cy="34" r="12" fill="#ffffff"/>
+                    <circle cx="35" cy="34" r="7" fill="#1e293b"/>
+                    <circle cx="65" cy="34" r="7" fill="#1e293b"/>
+                    <circle cx="33" cy="31" r="3" fill="#ffffff"/>
+                    <circle cx="63" cy="31" r="3" fill="#ffffff"/>
+                    <circle cx="37" cy="36" r="1.5" fill="#ffffff"/>
+                    <circle cx="67" cy="36" r="1.5" fill="#ffffff"/>
+                    <ellipse cx="26" cy="48" rx="6" ry="4" fill="#ff7675" opacity="0.6"/>
+                    <ellipse cx="74" cy="48" rx="6" ry="4" fill="#ff7675" opacity="0.6"/>
+                    <path d="M 40 50 Q 50 58 60 50" stroke="#2d5a1e" stroke-width="3" stroke-linecap="round" fill="none"/>
+                </svg>
+            </div>
+            <h1>FROGGY RATIO JUMP</h1>
+            <h2>Petualangan Katak Menaklukkan Rasio</h2>
+            <p>Media Pembelajaran Matematika Kelas VI SD<br>Dibuat oleh: Ibrahim Isnan Abdullah, M.Pd.</p>
+        </div>
+        <button id="btn-start" class="btn-primary">▶ MULAI BERMAIN</button>
+    </div>
+
+    <!-- Mode Selection Screen -->
+    <div id="mode-screen" class="screen hidden">
+        <h2>Pilih Mode Permainan</h2>
+        <div class="cards-container">
+            <div class="mode-card" data-mode="solo">
+                <div class="mode-icon">👤</div>
+                <div class="mode-title">SOLO</div>
+                <div class="mode-desc">1 Pemain<br>Tantang dirimu dan raih skor tertinggi!</div>
+            </div>
+            <div class="mode-card" data-mode="duel">
+                <div class="mode-icon">👥</div>
+                <div class="mode-title">DUEL</div>
+                <div class="mode-desc">2 Pemain<br>Adu cepat dan tepat dengan temanmu!</div>
+            </div>
+            <div class="mode-card" data-mode="squad">
+                <div class="mode-icon">👥👥</div>
+                <div class="mode-title">SQUAD</div>
+                <div class="mode-desc">4 Pemain<br>Bermain bersama dan jadilah tim terbaik!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="game-container" class="screen hidden">
+        <!-- Player Boards will be generated here by JS -->
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results-screen" class="screen hidden">
+        <h1>🏆 HASIL PERMAINAN</h1>
+        <div class="leaderboard" id="leaderboard-container">
+            <!-- Rankings injected here -->
+        </div>
+        <div class="results-btns">
+            <button class="btn-primary" onclick="GameApp.resetToMode()">🔄 MAIN LAGI</button>
+            <button class="btn-primary" style="background:var(--water-light)" onclick="GameApp.resetToStart()">🏠 MENU UTAMA</button>
+        </div>
+    </div>
+
+<script>
+/**
+ * BANK SOAL (50 Soal Perbandingan & Rasio Kelas 6 SD)
+ */
+const questionBank = [
+    { q: "Rasio apel dan jeruk adalah 2 : 3. Jika apel 10, berapa jeruk?", opts: ["12", "15", "18", "20"], a: 1, exp: "1 bagian = 10 ÷ 2 = 5. Jeruk = 3 × 5 = 15." },
+    { q: "Siswa L dan P berbanding 3 : 5. Total siswa 32. Berapa siswa P?", opts: ["12", "16", "20", "24"], a: 2, exp: "Total rasio = 3+5=8. 1 bg = 32÷8=4. P = 5×4 = 20." },
+    { q: "Uang Andi dan Budi 4 : 7. Uang Andi Rp20.000. Berapa uang Budi?", opts: ["Rp25.000", "Rp30.000", "Rp35.000", "Rp40.000"], a: 2, exp: "1 bg = 20.000 ÷ 4 = 5.000. Budi = 7 × 5.000 = 35.000." },
+    { q: "Bentuk paling sederhana dari rasio 15 : 20 adalah...", opts: ["3 : 4", "5 : 4", "4 : 3", "2 : 3"], a: 0, exp: "Keduanya dibagi 5. 15÷5=3, 20÷5=4. Jadi 3 : 4." },
+    { q: "Jarak peta 5 cm, skala 1 : 1.000.000. Jarak sebenarnya? (km)", opts: ["5 km", "50 km", "500 km", "5000 km"], a: 1, exp: "5 × 1.000.000 cm = 5.000.000 cm = 50 km." },
+    { q: "Rasio umur Ayah dan Ibu 5 : 4. Umur Ayah 40 th. Umur Ibu?", opts: ["30 th", "32 th", "35 th", "36 th"], a: 1, exp: "1 bg = 40 ÷ 5 = 8. Ibu = 4 × 8 = 32 th." },
+    { q: "Pita merah dan putih 2 : 5. Selisihnya 15 m. Panjang pita putih?", opts: ["10 m", "15 m", "20 m", "25 m"], a: 3, exp: "Selisih rasio = 5-2=3. 1 bg = 15÷3=5. Putih = 5×5 = 25 m." },
+    { q: "Tepung dan gula 3 : 1. Jika dipakai gula 200g, butuh tepung...", opts: ["400g", "500g", "600g", "800g"], a: 2, exp: "Tepung = (3/1) × 200g = 600g." },
+    { q: "Rasio kelereng Ali, Budi, Caca 2:3:4. Total 45. Kelereng Caca?", opts: ["10", "15", "20", "25"], a: 2, exp: "Total rasio = 9. 1 bg = 45÷9=5. Caca = 4×5 = 20." },
+    { q: "Sederhanakan 24 : 36", opts: ["1 : 2", "2 : 3", "3 : 4", "4 : 5"], a: 1, exp: "Keduanya dibagi FPB yaitu 12. Hasilnya 2 : 3." },
+    { q: "Kecepatan mobil 60 km/jam. Jarak 150 km. Waktu tempuh?", opts: ["2 jam", "2,5 jam", "3 jam", "3,5 jam"], a: 1, exp: "Waktu = Jarak ÷ Kecepatan = 150 ÷ 60 = 2,5 jam." },
+    { q: "Rasio 1/2 : 1/3 disederhanakan menjadi...", opts: ["2 : 3", "3 : 2", "1 : 6", "6 : 1"], a: 1, exp: "Kalikan silang atau kalikan KPK (6). Hasilnya 3 : 2." },
+    { q: "Jika 3 buku harganya Rp15.000, harga 5 buku adalah...", opts: ["Rp20.000", "Rp25.000", "Rp30.000", "Rp35.000"], a: 1, exp: "1 buku = 15.000 ÷ 3 = 5.000. 5 buku = 5 × 5.000 = 25.000." },
+    { q: "Tinggi A 150 cm, tinggi B 120 cm. Rasio tinggi A dan B?", opts: ["3 : 2", "4 : 3", "5 : 4", "6 : 5"], a: 2, exp: "150 : 120 (dibagi 30) = 5 : 4." },
+    { q: "Ayam jantan dan betina 2 : 7. Betina ada 35 ekor. Jantan ada?", opts: ["5 ekor", "10 ekor", "15 ekor", "20 ekor"], a: 1, exp: "1 bg = 35 ÷ 7 = 5. Jantan = 2 × 5 = 10 ekor." },
+    { q: "Perbandingan uang A : B = 3 : 4, B : C = 4 : 5. Maka A : C = ?", opts: ["3 : 4", "3 : 5", "4 : 5", "12 : 20"], a: 1, exp: "Karena nilai B sama (4), rasio langsung digabung A:B:C = 3:4:5. A:C = 3:5." },
+    { q: "Berat adik 20 kg, kakak 30 kg. Rasio berat adik terhadap total?", opts: ["2 : 3", "3 : 2", "2 : 5", "3 : 5"], a: 2, exp: "Total = 50. Adik : Total = 20 : 50 = 2 : 5." },
+    { q: "Luas persegi A sisi 2cm, persegi B sisi 4cm. Rasio luasnya?", opts: ["1 : 2", "1 : 4", "2 : 4", "4 : 16"], a: 1, exp: "Luas A=4, Luas B=16. Rasio 4 : 16 = 1 : 4." },
+    { q: "Skala 1:200. Panjang rumah di denah 10 cm. Panjang asli?", opts: ["2 m", "20 m", "200 m", "2000 m"], a: 1, exp: "10 × 200 cm = 2000 cm = 20 meter." },
+    { q: "Kucing dan Anjing 5 : 2. Totalnya 21. Selisihnya?", opts: ["6", "9", "12", "15"], a: 1, exp: "1 bg = 21÷7=3. Selisih rasio 3. Selisih jumlah = 3×3 = 9." },
+    { q: "Volume air A 500ml, B 1,5 liter. Rasio A : B?", opts: ["1 : 3", "3 : 1", "5 : 15", "1 : 5"], a: 0, exp: "Samakan satuan: 500ml : 1500ml = 1 : 3." },
+    { q: "Rasio 45 menit terhadap 1 jam?", opts: ["3 : 4", "4 : 3", "45 : 1", "1 : 45"], a: 0, exp: "45 menit : 60 menit (dibagi 15) = 3 : 4." },
+    { q: "5 liter bensin untuk 60 km. Untuk 90 km butuh... liter.", opts: ["6", "7", "7,5", "8"], a: 2, exp: "1 liter = 60÷5 = 12 km. 90 km ÷ 12 = 7,5 liter." },
+    { q: "Umur P 2/3 umur Q. Q berumur 24 th. Umur P?", opts: ["12 th", "16 th", "18 th", "20 th"], a: 1, exp: "P = 2/3 × 24 = 16 tahun." },
+    { q: "Sederhanakan 125 : 1000", opts: ["1 : 4", "1 : 8", "5 : 40", "25 : 200"], a: 1, exp: "Keduanya dibagi 125. 125÷125=1, 1000÷125=8. Rasio 1 : 8." },
+    { q: "Perbandingan A:B = 1:2. Jika A=15, A+B = ?", opts: ["30", "45", "60", "75"], a: 1, exp: "B = 2×15=30. A+B = 15+30=45. Atau (1+2)×15 = 45." },
+    { q: "4 pekerja selesai 15 hari. Jika dikerjakan 6 pekerja?", opts: ["10 hari", "12 hari", "20 hari", "22 hari"], a: 0, exp: "Perbandingan berbalik nilai. (4×15)/6 = 60/6 = 10 hari." },
+    { q: "Kecepatan 80 km/jam butuh 3 jam. Jika ingin 2 jam, kecepatan?", opts: ["100 km/j", "110 km/j", "120 km/j", "130 km/j"], a: 2, exp: "Berbalik nilai. (80×3)/2 = 240/2 = 120 km/jam." },
+    { q: "Telor asin A harganya Rp12.000/3 butir. 10 butir harganya?", opts: ["Rp30.000", "Rp36.000", "Rp40.000", "Rp48.000"], a: 2, exp: "1 butir = 12.000÷3=4.000. 10 butir = 40.000." },
+    { q: "Rasio 0,5 : 1,5 setara dengan...", opts: ["1 : 2", "1 : 3", "2 : 3", "3 : 1"], a: 1, exp: "Kalikan 10 jadi 5 : 15, disederhanakan dibagi 5 jadi 1 : 3." },
+    { q: "Jumlah soal 50. Benar 40. Rasio salah terhadap benar?", opts: ["1 : 4", "4 : 1", "1 : 5", "5 : 1"], a: 0, exp: "Salah = 50-40=10. Salah : Benar = 10 : 40 = 1 : 4." },
+    { q: "Suhu Celcius ke Reamur rasionya 5 : 4. Jika 40°C maka Reamur?", opts: ["24°R", "28°R", "32°R", "36°R"], a: 2, exp: "Reamur = (4/5) × 40 = 32°R." },
+    { q: "Rasio laki-laki dan perempuan 4 : 5. Selisih 4 org. Laki-laki ada?", opts: ["16", "20", "24", "28"], a: 0, exp: "Selisih rasio=1. 1 bg = 4. Laki-laki = 4 × 4 = 16." },
+    { q: "Jari-jari lingkaran A 7cm, B 14cm. Rasio Keliling A:B?", opts: ["1 : 2", "1 : 4", "2 : 1", "4 : 1"], a: 0, exp: "Rasio keliling sama dengan rasio jari-jari. 7:14 = 1:2." },
+    { q: "Rasio Rp 5.000 dan Rp 20.000", opts: ["1 : 2", "1 : 4", "1 : 5", "4 : 1"], a: 1, exp: "5000 : 20000 (dibagi 5000) = 1 : 4." },
+    { q: "Skala peta 1:50.000. Jarak 2 cm = ... meter asli?", opts: ["100 m", "1000 m", "10000 m", "10 m"], a: 1, exp: "2 × 50.000 cm = 100.000 cm = 1.000 m." },
+    { q: "Nilai A=80, B=60. Rasio A : (A+B) ?", opts: ["4 : 3", "3 : 4", "4 : 7", "3 : 7"], a: 2, exp: "Total = 140. A : Total = 80 : 140 = 4 : 7." },
+    { q: "2 liter bensin harganya Rp20.000. Harga 7 liter?", opts: ["Rp60.000", "Rp70.000", "Rp80.000", "Rp90.000"], a: 1, exp: "1 liter = 10.000. 7 liter = 70.000." },
+    { q: "3 kg beras dicampur 2 kg jagung. Rasio beras : jagung?", opts: ["3 : 5", "2 : 3", "3 : 2", "2 : 5"], a: 2, exp: "Langsung 3 : 2." },
+    { q: "Sebuah mobil menempuh 10 km dalam 15 menit. Waktu untuk 30 km?", opts: ["30 mnt", "40 mnt", "45 mnt", "60 mnt"], a: 2, exp: "Jarak dikali 3, waktu dikali 3 = 15 × 3 = 45 menit." },
+    { q: "Perbandingan A : B = 2 : 5. B : C = 5 : 8. Maka A : C ?", opts: ["1 : 4", "2 : 8", "4 : 1", "2 : 5"], a: 0, exp: "A:B:C = 2:5:8. A:C = 2:8 disederhanakan 1:4." },
+    { q: "Tabungan Susi 2/5 tabungan Rina. Rina Rp100.000. Susi?", opts: ["Rp20.000", "Rp40.000", "Rp50.000", "Rp60.000"], a: 1, exp: "Susi = 2/5 × 100.000 = 40.000." },
+    { q: "Panjang dan lebar persegi panjang 5 : 3. Keliling 32 cm. Panjangnya?", opts: ["5 cm", "10 cm", "15 cm", "20 cm"], a: 1, exp: "K = 2(p+l). 32 = 2(8x). 16 = 8x. x=2. p = 5×2 = 10." },
+    { q: "1 lusin pensil : 1 kodi baju. Rasionya?", opts: ["12 : 20", "3 : 5", "5 : 3", "1 : 2"], a: 1, exp: "1 lusin=12, 1 kodi=20. 12:20 = 3:5." },
+    { q: "Umur A 10 th, B 15 th. Rasio umur mereka 5 th lagi?", opts: ["2 : 3", "3 : 4", "4 : 5", "15 : 20"], a: 1, exp: "5 th lagi: A=15, B=20. 15 : 20 = 3 : 4." },
+    { q: "Perbandingan uang 3 : 4 : 5. Total Rp120.000. Yang terkecil?", opts: ["Rp20.000", "Rp30.000", "Rp40.000", "Rp50.000"], a: 1, exp: "Total rasio 12. 1 bg = 10.000. Terkecil 3×10.000 = 30.000." },
+    { q: "Rasio buku novel dan komik 5 : 8. Komik 40 buku. Novel?", opts: ["20", "25", "30", "35"], a: 1, exp: "1 bg = 40÷8=5. Novel = 5×5 = 25." },
+    { q: "Pembangunan jembatan 20 org = 6 bulan. Agar 4 bulan, butuh org?", opts: ["25 org", "30 org", "35 org", "40 org"], a: 1, exp: "Berbalik nilai. (20×6)/4 = 120/4 = 30 orang." },
+    { q: "Sederhanakan 2.500 gram : 5 kg", opts: ["1 : 2", "2 : 1", "5 : 10", "1 : 5"], a: 0, exp: "2.500g : 5.000g (dibagi 2500) = 1 : 2." },
+    { q: "Rasio luas dua persegi 9 : 16. Rasio panjang sisinya?", opts: ["3 : 4", "4 : 3", "9 : 16", "81 : 256"], a: 0, exp: "Sisi = akar dari Luas. Akar 9=3, Akar 16=4. 3 : 4." }
+];
+
+/**
+ * AUDIO MANAGER (Web Audio API)
+ */
+class AudioManager {
+    constructor() {
+        this.ctx = null;
+        this.isOn = true;
+    }
+    
+    init() {
+        if(!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioContext();
+        }
+        if(this.ctx.state === 'suspended') this.ctx.resume();
+    }
+
+    toggle() {
+        this.isOn = !this.isOn;
+        return this.isOn;
+    }
+
+    play(type) {
+        if(!this.isOn || !this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        const t = this.ctx.currentTime;
+
+        switch(type) {
+            case 'jump':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, t);
+                osc.frequency.exponentialRampToValueAtTime(600, t + 0.2);
+                gain.gain.setValueAtTime(0.1, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+                osc.start(t); osc.stop(t + 0.2);
+                break;
+            case 'correct':
+                // 1. Fanfare Nada Ceria (C5 - E5 - G5 - C6)
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, i) => {
+                    const oscNote = this.ctx.createOscillator();
+                    const gainNote = this.ctx.createGain();
+                    oscNote.type = 'triangle';
+                    oscNote.frequency.value = freq;
+                    oscNote.connect(gainNote);
+                    gainNote.connect(this.ctx.destination);
+                    const noteTime = t + i * 0.08;
+                    gainNote.gain.setValueAtTime(0.08, noteTime);
+                    gainNote.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.3);
+                    oscNote.start(noteTime);
+                    oscNote.stop(noteTime + 0.3);
+                });
+
+                // 2. Simulasi Suara Tepuk Tangan Meriah (Noise Clap Pulses)
+                const clapDuration = 1.2;
+                const bufferSize = this.ctx.sampleRate * clapDuration;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                
+                // Membuat variasi impuls acak seperti riuh tepuk tangan
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.pow(Math.random(), 3);
+                }
+                
+                const clapSource = this.ctx.createBufferSource();
+                clapSource.buffer = buffer;
+
+                const clapFilter = this.ctx.createBiquadFilter();
+                clapFilter.type = 'bandpass';
+                clapFilter.frequency.value = 1200;
+                clapFilter.Q.value = 1.0;
+
+                const clapGain = this.ctx.createGain();
+                clapGain.gain.setValueAtTime(0.25, t);
+                clapGain.gain.exponentialRampToValueAtTime(0.01, t + clapDuration);
+
+                clapSource.connect(clapFilter);
+                clapFilter.connect(clapGain);
+                clapGain.connect(this.ctx.destination);
+                clapSource.start(t);
+                break;
+            case 'wrong':
+            case 'splash':
+                // 1. Efek "Plop" air saat katak/benda tercebur (Frequency Sweep Drop)
+                const plopOsc = this.ctx.createOscillator();
+                const plopGain = this.ctx.createGain();
+                plopOsc.type = 'sine';
+                plopOsc.frequency.setValueAtTime(750, t);
+                plopOsc.frequency.exponentialRampToValueAtTime(140, t + 0.16);
+                
+                plopGain.gain.setValueAtTime(0.3, t);
+                plopGain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+                
+                plopOsc.connect(plopGain);
+                plopGain.connect(this.ctx.destination);
+                plopOsc.start(t);
+                plopOsc.stop(t + 0.18);
+
+                // 2. Efek Desis Percikan Air (Splash Water Noise Burst)
+                const splashDuration = 0.45;
+                const splashBuffer = this.ctx.createBuffer(1, this.ctx.sampleRate * splashDuration, this.ctx.sampleRate);
+                const splashData = splashBuffer.getChannelData(0);
+                for (let i = 0; i < splashBuffer.length; i++) {
+                    splashData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.07));
+                }
+                const splashSource = this.ctx.createBufferSource();
+                splashSource.buffer = splashBuffer;
+
+                const splashFilter = this.ctx.createBiquadFilter();
+                splashFilter.type = 'lowpass';
+                splashFilter.frequency.setValueAtTime(2000, t);
+                splashFilter.frequency.exponentialRampToValueAtTime(350, t + splashDuration);
+
+                const splashGain = this.ctx.createGain();
+                splashGain.gain.setValueAtTime(0.35, t);
+                splashGain.gain.exponentialRampToValueAtTime(0.001, t + splashDuration);
+
+                splashSource.connect(splashFilter);
+                splashFilter.connect(splashGain);
+                splashGain.connect(this.ctx.destination);
+                splashSource.start(t);
+                break;
+        }
+    }
+}
+const audio = new AudioManager();
+
+/**
+ * PLAYER CLASS
+ */
+class Player {
+    constructor(id, name, container, questionsTotal) {
+        this.id = id;
+        this.name = name;
+        this.container = container;
+        this.score = 0;
+        this.lives = 3;
+        this.combo = 0;
+        this.qIndex = 0;
+        this.maxQ = questionsTotal;
+        this.correctAnswers = 0;
+        
+        // Timer state
+        this.timeLeft = 60;
+        this.timerInterval = null;
+        this.isWaiting = false;
+
+        // Current question data
+        this.currQ = null;
+        this.shuffledOpts = [];
+        this.correctIdx = 0;
+
+        // Generate pool of unique random questions
+        this.qPool = [...questionBank].sort(() => 0.5 - Math.random()).slice(0, this.maxQ);
+
+        this.buildUI();
+        this.nextQuestion();
+    }
+
+    buildUI() {
+        this.container.innerHTML = `
+            <div class="water-bg"></div>
+            <div class="player-header">
+                <div>${this.name} | Skor: <span id="p${this.id}-score">0</span></div>
+                <div class="combo" id="p${this.id}-combo">Combo x0</div>
+                <div class="lives" id="p${this.id}-lives">❤️❤️❤️</div>
+            </div>
+            <div class="question-container">
+                <div class="question-text" id="p${this.id}-qtext">Memuat soal...</div>
+                <div class="timer-bar-bg"><div class="timer-bar-fill" id="p${this.id}-timer"></div></div>
+            </div>
+            <div class="game-area">
+                <div class="pads-wrapper" id="p${this.id}-pads"></div>
+                <div class="frog anim-idle" id="p${this.id}-frog">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow: visible;">
+                        <ellipse cx="50" cy="88" rx="32" ry="7" fill="rgba(0,0,0,0.2)"/>
+                        <ellipse cx="25" cy="72" rx="16" ry="12" fill="#5cb836" transform="rotate(-15 25 72)"/>
+                        <ellipse cx="75" cy="72" rx="16" ry="12" fill="#5cb836" transform="rotate(15 75 72)"/>
+                        <path d="M 10 82 Q 15 78 22 84 Q 26 80 32 85 Q 20 88 10 82 Z" fill="#4a9c29"/>
+                        <path d="M 90 82 Q 85 78 78 84 Q 74 80 68 85 Q 80 88 90 82 Z" fill="#4a9c29"/>
+                        <ellipse cx="50" cy="65" rx="30" ry="24" fill="#6bd841"/>
+                        <ellipse cx="50" cy="68" rx="20" ry="16" fill="#e2f788"/>
+                        <ellipse cx="36" cy="72" rx="5" ry="12" fill="#5cb836" transform="rotate(10 36 72)"/>
+                        <ellipse cx="64" cy="72" rx="5" ry="12" fill="#5cb836" transform="rotate(-10 64 72)"/>
+                        <circle cx="33" cy="36" r="16" fill="#6bd841"/>
+                        <circle cx="67" cy="36" r="16" fill="#6bd841"/>
+                        <ellipse cx="50" cy="45" rx="32" ry="22" fill="#6bd841"/>
+                        <circle cx="33" cy="34" r="12" fill="#ffffff"/>
+                        <circle cx="67" cy="34" r="12" fill="#ffffff"/>
+                        <circle cx="35" cy="34" r="7" fill="#1e293b"/>
+                        <circle cx="65" cy="34" r="7" fill="#1e293b"/>
+                        <circle cx="33" cy="31" r="3" fill="#ffffff"/>
+                        <circle cx="63" cy="31" r="3" fill="#ffffff"/>
+                        <circle cx="37" cy="36" r="1.5" fill="#ffffff"/>
+                        <circle cx="67" cy="36" r="1.5" fill="#ffffff"/>
+                        <ellipse cx="26" cy="48" rx="6" ry="4" fill="#ff7675" opacity="0.6"/>
+                        <ellipse cx="74" cy="48" rx="6" ry="4" fill="#ff7675" opacity="0.6"/>
+                        <path d="M 40 50 Q 50 58 60 50" stroke="#2d5a1e" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    </svg>
+                </div>
+                <div class="splash" id="p${this.id}-splash">💦</div>
+            </div>
+            <div class="paddy-container">
+                <svg class="water-leaf" viewBox="0 0 50 50" width="30" height="30"><path d="M 25,25 C 10,5 5,30 25,45 C 45,30 40,5 25,25 Z" fill="#2d936c" opacity="0.95"/></svg>
+                <svg class="paddy-stalk" viewBox="0 0 40 80" width="24" height="55"><path d="M20 80 C15 50 5 30 2 10 C12 25 18 45 20 80 C22 45 28 25 38 10 C35 30 25 50 20 80" fill="#4caf50"/><path d="M20 80 C18 55 10 35 5 0 C15 20 19 45 20 80 C21 45 25 20 35 0 C30 35 22 55 20 80" fill="#81c784" opacity="0.8"/></svg>
+                <svg class="water-leaf" viewBox="0 0 60 40" width="36" height="36"><ellipse cx="30" cy="25" rx="25" ry="12" fill="#3eb587" transform="rotate(-15 30 25)"/><path d="M 30,25 Q 15,10 5,20" stroke="#1b6648" stroke-width="2" fill="none"/></svg>
+                <svg class="paddy-stalk" viewBox="0 0 40 80" width="30" height="68"><path d="M20 80 C12 45 2 25 0 5 C10 20 18 40 20 80 C22 40 30 20 40 5 C38 25 28 45 20 80" fill="#388e3c"/><path d="M20 80 C16 50 8 30 4 12 C14 25 18 48 20 80" fill="#a5d6a7" opacity="0.9"/></svg>
+                <svg class="water-leaf" viewBox="0 0 50 50" width="28" height="28"><circle cx="25" cy="25" r="20" fill="#25805c"/><path d="M 25,25 L 45,25 A 20,20 0 0,0 25,5 Z" fill="#2389da" opacity="0.6"/></svg>
+                <svg class="paddy-stalk" viewBox="0 0 40 80" width="24" height="55"><path d="M20 80 C15 50 5 30 2 10 C12 25 18 45 20 80 C22 45 28 25 38 10 C35 30 25 50 20 80" fill="#2e7d32"/></svg>
+                <svg class="water-leaf" viewBox="0 0 40 40" width="32" height="32"><path d="M 5,35 C 5,15 25,5 35,35 Z" fill="#43a047" opacity="0.9"/></svg>
+                <svg class="paddy-stalk" viewBox="0 0 40 80" width="28" height="64"><path d="M20 80 C12 45 2 25 0 5 C10 20 18 40 20 80 C22 40 30 20 40 5 C38 25 28 45 20 80" fill="#4caf50"/></svg>
+            </div>
+            <div class="overlay" id="p${this.id}-overlay">
+                <div class="overlay-box">
+                    <h3 id="p${this.id}-overlay-title"></h3>
+                    <p id="p${this.id}-overlay-text"></p>
+                    <button class="btn-small" id="p${this.id}-btn-next">Lanjut</button>
+                </div>
+            </div>
+        `;
+        
+        this.ui = {
+            score: document.getElementById(`p${this.id}-score`),
+            combo: document.getElementById(`p${this.id}-combo`),
+            lives: document.getElementById(`p${this.id}-lives`),
+            qtext: document.getElementById(`p${this.id}-qtext`),
+            timer: document.getElementById(`p${this.id}-timer`),
+            pads: document.getElementById(`p${this.id}-pads`),
+            frog: document.getElementById(`p${this.id}-frog`),
+            splash: document.getElementById(`p${this.id}-splash`),
+            overlay: document.getElementById(`p${this.id}-overlay`),
+            overlayTitle: document.getElementById(`p${this.id}-overlay-title`),
+            overlayText: document.getElementById(`p${this.id}-overlay-text`),
+            btnNext: document.getElementById(`p${this.id}-btn-next`)
+        };
+
+        this.ui.btnNext.addEventListener('click', () => {
+            this.ui.overlay.classList.remove('active');
+            if (this.lives > 0 && this.qIndex < this.maxQ) {
+                this.resetFrog();
+                this.nextQuestion();
+            } else {
+                GameApp.checkEndGame();
+            }
+        });
+    }
+
+    startTimer() {
+        clearInterval(this.timerInterval);
+        this.timeLeft = 30;
+        this.ui.timer.style.width = '100%';
+        this.ui.timer.style.backgroundColor = 'var(--success)';
+        
+        this.timerInterval = setInterval(() => {
+            if(this.isWaiting) return;
+            this.timeLeft--;
+            const pct = (this.timeLeft / 30) * 100;
+            this.ui.timer.style.width = `${pct}%`;
+            
+            if(pct <= 30) this.ui.timer.style.backgroundColor = 'var(--danger)';
+            else if(pct <= 60) this.ui.timer.style.backgroundColor = 'var(--warning)';
+
+            if(this.timeLeft <= 0) {
+                clearInterval(this.timerInterval);
+                this.handleAnswer(-1); // Timeout -> salah
+            }
+        }, 1000);
+    }
+
+    nextQuestion() {
+        if(this.qIndex >= this.maxQ || this.lives <= 0) {
+            this.ui.qtext.innerHTML = "Selesai! Menunggu pemain lain...";
+            this.ui.pads.innerHTML = "";
+            GameApp.checkEndGame();
+            return;
+        }
+
+        this.isWaiting = false;
+        this.currQ = this.qPool[this.qIndex];
+        
+        // Shuffle options but track correct answer
+        let optionsWithIndex = this.currQ.opts.map((opt, i) => ({ text: opt, isCorrect: i === this.currQ.a }));
+        optionsWithIndex.sort(() => 0.5 - Math.random());
+        
+        this.correctIdx = optionsWithIndex.findIndex(o => o.isCorrect);
+        const labels = ['A', 'B', 'C', 'D'];
+
+        this.ui.qtext.innerHTML = `<small>Soal ${this.qIndex + 1}/${this.maxQ}</small><br>${this.currQ.q}`;
+        
+        this.ui.pads.innerHTML = optionsWithIndex.map((opt, i) => `
+            <div class="lily-pad" data-idx="${i}">
+                <div class="pad-content"><span class="pad-label">${labels[i]}</span>${opt.text}</div>
+            </div>
+        `).join('');
+
+        // Reset positions
+        this.ui.pads.style.transform = 'translateY(-20px)';
+        this.ui.pads.style.opacity = '0';
+        setTimeout(() => {
+            this.ui.pads.style.transform = 'translateY(0)';
+            this.ui.pads.style.opacity = '1';
+        }, 50);
+
+        // Add event listeners to new pads
+        const pads = this.ui.pads.querySelectorAll('.lily-pad');
+        pads.forEach(pad => {
+            pad.addEventListener('mousedown', (e) => this.handleAnswerClick(e, pad));
+            pad.addEventListener('touchstart', (e) => { e.preventDefault(); this.handleAnswerClick(e, pad); }, {passive: false});
+        });
+
+        this.startTimer();
+    }
+
+    handleAnswerClick(e, padElement) {
+        if (this.isWaiting) return;
+        this.isWaiting = true;
+        clearInterval(this.timerInterval);
+        
+        const selectedIdx = parseInt(padElement.getAttribute('data-idx'));
+        
+        // Animate frog jump towards pad
+        audio.play('jump');
+        this.ui.frog.classList.remove('anim-idle');
+        
+        const padRect = padElement.getBoundingClientRect();
+        const boardRect = this.container.getBoundingClientRect();
+        
+        const padCX = padRect.left - boardRect.left + padRect.width/2;
+        const padCY = padRect.top - boardRect.top + padRect.height/2;
+        
+        const frogRect = this.ui.frog.getBoundingClientRect();
+        const frogCX = frogRect.left - boardRect.left + frogRect.width/2;
+        const frogCY = frogRect.top - boardRect.top + frogRect.height/2;
+
+        const dX = padCX - frogCX;
+        const dY = padCY - frogCY;
+
+        this.ui.frog.style.transform = `translate(${dX}px, ${dY}px) scale(1.3)`;
+
+        setTimeout(() => this.handleAnswer(selectedIdx, padElement), 400);
+    }
+
+    handleAnswer(selectedIdx, padElement = null) {
+        this.qIndex++;
+        
+        if (selectedIdx === this.correctIdx) {
+            // Correct
+            audio.play('correct');
+            this.correctAnswers++;
+            this.combo++;
+            
+            // Score calc
+            let pts = 100;
+            if(this.combo >= 5) pts += 200;
+            else if(this.combo >= 3) pts += 100;
+            else if(this.combo >= 2) pts += 50;
+            this.score += pts;
+            
+            this.ui.score.innerText = this.score;
+            this.ui.combo.innerText = `Combo x${this.combo}`;
+            
+            if(padElement) padElement.classList.add('anim-correct');
+            
+            // Generate confetti locally
+            this.createConfetti();
+
+            // Next question animation (slide down)
+            setTimeout(() => {
+                this.ui.pads.style.transform = 'translateY(100px)';
+                this.ui.pads.style.opacity = '0';
+                this.resetFrog();
+                setTimeout(() => this.nextQuestion(), 400);
+            }, 800);
+
+        } else {
+            // Wrong / Timeout
+            audio.play('splash');
+            
+            this.combo = 0;
+            this.lives--;
+            this.ui.combo.innerText = `Combo x0`;
+            this.ui.lives.innerText = "❤️".repeat(Math.max(0, this.lives));
+            
+            this.ui.frog.classList.add('anim-wrong');
+            
+            // Splash effect
+            if(padElement) {
+                const padRect = padElement.getBoundingClientRect();
+                const boardRect = this.container.getBoundingClientRect();
+                this.ui.splash.style.left = `${padRect.left - boardRect.left + padRect.width/2 - 20}px`;
+                this.ui.splash.style.top = `${padRect.top - boardRect.top + padRect.height/2 - 20}px`;
+            } else {
+                 this.ui.splash.style.left = `50%`;
+                 this.ui.splash.style.top = `70%`;
+            }
+            
+            this.ui.splash.classList.add('anim-splash');
+            setTimeout(() => this.ui.splash.classList.remove('anim-splash'), 1000);
+
+            // Show explanation
+            setTimeout(() => {
+                this.ui.overlayTitle.innerHTML = this.lives > 0 ? '❌ Belum Tepat!' : '💀 GAME OVER';
+                this.ui.overlayTitle.style.color = 'var(--danger)';
+                this.ui.overlayText.innerHTML = `Jawaban benar: <b>${this.currQ.opts[this.currQ.a]}</b><br><br><small><b>Pembahasan:</b><br>${this.currQ.exp}</small>`;
+                this.ui.btnNext.innerText = this.lives > 0 ? "Coba Lagi" : "Selesai";
+                this.ui.overlay.classList.add('active');
+            }, 500);
+        }
+    }
+
+    resetFrog() {
+        this.ui.frog.style.transform = 'translate(0, 0)';
+        this.ui.frog.classList.remove('anim-wrong');
+        this.ui.frog.classList.add('anim-idle');
+    }
+
+    createConfetti() {
+        for(let i=0; i<10; i++) {
+            const conf = document.createElement('div');
+            conf.className = 'confetti';
+            conf.style.left = `${Math.random() * 80 + 10}%`;
+            conf.style.top = `${Math.random() * 50}%`;
+            conf.style.backgroundColor = ['#f1c40f', '#e74c3c', '#3498db', '#2ecc71'][Math.floor(Math.random()*4)];
+            this.container.querySelector('.game-area').appendChild(conf);
+            setTimeout(() => conf.remove(), 1000);
+        }
+    }
+}
+
+/**
+ * GAME MANAGER
+ */
+const GameApp = {
+    players: [],
+    mode: 'solo',
+    
+    init() {
+        // UI Bindings
+        document.getElementById('btn-start').addEventListener('click', () => {
+            audio.init();
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('mode-screen').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-home').addEventListener('click', () => {
+            this.resetToStart();
+        });
+
+        document.querySelectorAll('.mode-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                this.mode = e.currentTarget.getAttribute('data-mode');
+                this.startGame();
+            });
+        });
+
+        const btnAudio = document.getElementById('btn-audio');
+        btnAudio.addEventListener('click', () => {
+            btnAudio.innerText = audio.toggle() ? '🔊' : '🔇';
+        });
+
+        const btnFs = document.getElementById('btn-fullscreen');
+        btnFs.addEventListener('click', () => {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(err=>{});
+            else if (document.exitFullscreen) document.exitFullscreen();
+        });
+    },
+
+    startGame() {
+        document.getElementById('mode-screen').classList.add('hidden');
+        const container = document.getElementById('game-container');
+        container.className = `screen mode-${this.mode}`;
+        container.innerHTML = "";
+        
+        let pCount = this.mode === 'solo' ? 1 : (this.mode === 'duel' ? 2 : 4);
+        let qCount = 10; // Jumlah soal per game
+        this.players = [];
+
+        for(let i=1; i<=pCount; i++) {
+            const pb = document.createElement('div');
+            pb.className = 'player-board';
+            pb.id = `board-p${i}`;
+            container.appendChild(pb);
+            
+            this.players.push(new Player(i, `Player ${i}`, pb, qCount));
+        }
+    },
+
+    checkEndGame() {
+        // Cek apakah semua pemain sudah selesai (nyawa habis atau soal habis)
+        const allDone = this.players.every(p => p.lives <= 0 || p.qIndex >= p.maxQ);
+        if (allDone) {
+            setTimeout(() => this.showResults(), 1000);
+        }
+    },
+
+    showResults() {
+        document.getElementById('game-container').classList.add('hidden');
+        const resScreen = document.getElementById('results-screen');
+        const lb = document.getElementById('leaderboard-container');
+        
+        // Sort players by score
+        let sorted = [...this.players].sort((a,b) => b.score - a.score);
+        
+        let html = '';
+        const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+        sorted.forEach((p, i) => {
+            let accuracy = p.qIndex > 0 ? Math.round((p.correctAnswers / p.qIndex) * 100) : 0;
+            html += `
+                <div class="rank-item">
+                    <span>${medals[i]} ${p.name}</span>
+                    <span><strong>${p.score}</strong> pts (Akurasi: ${accuracy}%)</span>
+                </div>
+            `;
+        });
+        
+        lb.innerHTML = html;
+        resScreen.classList.remove('hidden');
+        audio.play('correct'); // Kemenangan
+    },
+
+    resetToMode() {
+        document.getElementById('results-screen').classList.add('hidden');
+        document.getElementById('game-container').classList.add('hidden');
+        document.getElementById('mode-screen').classList.remove('hidden');
+        this.players.forEach(p => {
+            if (p.timerInterval) clearInterval(p.timerInterval);
+        });
+        this.players = [];
+    },
+
+    resetToStart() {
+        document.getElementById('game-container').classList.add('hidden');
+        document.getElementById('results-screen').classList.add('hidden');
+        document.getElementById('mode-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+        
+        // Hentikan semua timer permainan yang aktif
+        this.players.forEach(p => {
+            if (p.timerInterval) clearInterval(p.timerInterval);
+        });
+        this.players = [];
+    }
+};
+
+// Start App
+window.onload = () => GameApp.init();
+
+</script>
+</body>
+</html>
